@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Buscas de vagas · v2</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f4f1ea;
+      --card: #fffdf8;
+      --ink: #1c1914;
+      --muted: #5c564c;
+      --line: #e4ddd2;
+      --link-bg: #1c1914;
+      --link-fg: #fffdf8;
+      --link-sub: #cfc8bc;
+      --pill-bg: #ebe5da;
+      --pill-fg: #1c1914;
+      --pill-active-bg: #1c1914;
+      --pill-active-fg: #fffdf8;
+      --accent: #0f62fe;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #161411;
+        --card: #221f1a;
+        --ink: #f4f1ea;
+        --muted: #b4ad9f;
+        --line: #3a342c;
+        --link-bg: #f4f1ea;
+        --link-fg: #161411;
+        --link-sub: #544e44;
+        --pill-bg: #312c25;
+        --pill-fg: #f4f1ea;
+        --pill-active-bg: #f4f1ea;
+        --pill-active-fg: #161411;
+        --accent: #78a9ff;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 1.25rem 1rem 3.5rem;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.4;
+      -webkit-tap-highlight-color: transparent;
+    }
+    header, section {
+      max-width: 42rem;
+      margin: 0 auto 1.25rem;
+    }
+    h1 {
+      font-size: 1.55rem;
+      margin: 0 0 0.35rem;
+      letter-spacing: -0.01em;
+    }
+    .lead {
+      margin: 0 0 0.9rem;
+      color: var(--muted);
+      font-size: 0.93rem;
+    }
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--bg);
+      padding: 0.65rem 0 0.75rem;
+      margin: 0 auto 1.15rem;
+      max-width: 42rem;
+      border-bottom: 1px solid var(--line);
+    }
+    .toolbar-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 0.45rem;
+    }
+    .toolbar-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.76rem;
+      color: var(--ink);
+    }
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+    .pill {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: var(--pill-bg);
+      color: var(--pill-fg);
+      border-radius: 999px;
+      padding: 0.45rem 0.85rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 2.35rem;
+      transition: opacity 0.12s ease;
+    }
+    .pill:active { opacity: 0.8; }
+    .pill[aria-pressed="true"] {
+      background: var(--pill-active-bg);
+      color: var(--pill-active-fg);
+      border-color: var(--pill-active-bg);
+    }
+    section {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 1rem 1rem 0.6rem;
+    }
+    .sec-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.25rem;
+    }
+    h2 {
+      font-size: 1.15rem;
+      margin: 0;
+    }
+    h3 {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin: 1rem 0 0.55rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--line);
+    }
+    .group:first-of-type h3 {
+      margin-top: 0.25rem;
+      padding-top: 0;
+      border-top: 0;
+    }
+    .desc {
+      margin: 0 0 0.85rem;
+      color: var(--muted);
+      font-size: 0.87rem;
+    }
+    ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    li { margin: 0 0 0.55rem; }
+    a {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.12rem;
+      min-height: 3.1rem;
+      padding: 0.72rem 0.95rem;
+      border-radius: 12px;
+      background: var(--link-bg);
+      color: var(--link-fg);
+      text-decoration: none;
+    }
+    a:active { opacity: 0.85; }
+    .lbl {
+      font-size: 0.98rem;
+      font-weight: 600;
+    }
+    .sub {
+      font-size: 0.78rem;
+      color: var(--link-sub);
+      font-weight: 400;
+    }
+    footer {
+      max-width: 42rem;
+      margin: 1.5rem auto 0;
+      color: var(--muted);
+      font-size: 0.8rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Buscas de vagas · v2</h1>
+    <p class="lead">Atalhos atualizados com janelas curtas no LinkedIn (<code>sortBy=DD</code>, só remoto), títulos variados fora do óbvio e Google ATS nas últimas 24h.</p>
+  </header>
+
+  <div class="toolbar" role="region" aria-label="Janela de tempo do LinkedIn Vagas">
+    <div class="toolbar-label">
+      <span>Janela LinkedIn Vagas</span>
+      <span class="toolbar-badge" id="li-window-badge">Ativa: 1h (r3600)</span>
+    </div>
+    <div class="pills" id="li-pills">
+      <button type="button" class="pill" data-tpr="r600" data-label="10 min (r600)" aria-pressed="false">10 min</button>
+      <button type="button" class="pill" data-tpr="r1800" data-label="30 min (r1800)" aria-pressed="false">30 min</button>
+      <button type="button" class="pill" data-tpr="r3600" data-label="1h (r3600)" aria-pressed="true">1h</button>
+      <button type="button" class="pill" data-tpr="r10800" data-label="3h (r10800)" aria-pressed="false">3h</button>
+      <button type="button" class="pill" data-tpr="r86400" data-label="24h (r86400)" aria-pressed="false">24h</button>
+    </div>
+  </div>
+
+  <section id="sec-linkedin-jobs">
+    <h2>LinkedIn Vagas</h2>
+    <p class="desc">Só remoto (<code>f_WT=2</code>), mais recentes primeiro (<code>sortBy=DD</code>) e exclusões de cargos de liderança/júnior. Troque a janela no topo para ver vagas recém-saídas.</p>
+      <div class="group">
+        <h3>Product Designer · Core (Remoto)</h3>
+        <ul>
+        <li><a href="https://www.linkedin.com/jobs/search/?keywords=%28%22Senior+Product+Designer%22+OR+%22Product+Designer%22%29+NOT+intern+NOT+junior+NOT+lead+NOT+head+NOT+manager+NOT+director+NOT+principal+NOT+staff&amp;location=Worldwide&amp;f_WT=2&amp;f_TPR=r3600&amp;sortBy=DD" target="_blank" rel="noopener" data-li-job="1"><span class="lbl">PD / Senior PD · Mundo</span><span class="sub">Worldwide</span></a></li>
+        <li><a href="https://www.linkedin.com/jobs/search/?keywords=%28%22Senior+Product+Designer%22+OR+%22Product+Designer%22%29+NOT+intern+NOT+junior+NOT+lead+NOT+head+NOT+manager+NOT+director+NOT+principal+NOT+staff&amp;location=Latin+America&amp;f_WT=2&amp;f_TPR=r3600&amp;sortBy=DD" target="_blank" rel="noopener" data-li-job="1"><span class="lbl">PD / Senior PD · LATAM</span><span class="sub">Latin America</span></a></li>
+        <li><a href="https://www.linkedin.com/jobs/search/?keywords=%28%22Senior+Product+Designer%22+OR+%22Product+Designer%22%29+NOT+intern+NOT+junior+NOT+lead+NOT+head+NOT+manager+NOT+director+NOT+principal+NOT+staff&amp;location=Brazil&amp;f_WT=2&amp;f_TPR=r3600&amp;sortBy=DD" target="_blank" rel="noopener" data-li-job="1"><span class="lbl">PD / Senior PD · Brasil</span><span class="sub">Brazil</span></a></li>
+        <li><a href="https://www.linkedin.com/jobs/search/?keywords=%28%22Senior+Product+Designer%22+OR+%22Product+Designer%22%29+NOT+intern+NOT+junior+NOT+lead+NOT+head+NOT+manager+NOT+director+NOT+principal+NOT+staff&amp;location=European+Union&amp;f_WT=2&amp;f_TPR=r3600&amp;sortBy=DD" target="_blank" rel="noopener" data-li-job="1"><span class="lbl">PD / Senior PD · União Europeia</span><span class="sub">European Union</span></a></li>
+        <li><a href="https://www.linkedin.com/jobs/search/?keywords=%28%22Senior+Product+Designer%22+OR+%22Product+Designer%22%29+NOT+intern+NOT+junior+NOT+lead+NOT+head+NOT+manager+NOT+director+NOT+principal+NOT+staff&amp;location=Spain&amp;f_WT=2&amp;f_TPR=r3600&amp;sortBy=DD" target="_blank" rel="noopener" data-li-job="1"><span class="lbl">PD / Senior PD · Espanha</span><span class="sub">Spain</span></a></li>
+        <li><a href="https://www.linkedin.com/jobs/search/?keywords=%28%22Senior+Product+Designer%22+OR+%22Product+Designer%22%29+NOT+intern+NOT+junior+NOT+lead+NOT+head+NOT+manager+NOT+director+NOT+principal+NOT+staff&amp;location=EMEA&amp;f_WT=2&amp;f_TPR=r3600&amp;sortBy=DD" target="_blank" rel="noopener" data-li-job="1"><span class="lbl">PD / Senior PD · EMEA</span><span class="sub">EMEA</span></a></li>
+        <li><a href="https://www.linkedin.com/jobs/search/?keywords=%28%22Senior+Product+Designer%22+OR+%22Product+Designer%22%29+NOT+intern+NOT+junior+NOT+lead+NOT+head+NOT+manager+NOT+director+NOT+principal+NOT+staff&amp;location=United+Kingdom&amp;f_WT=2&amp;f_TPR=r3600&amp;sortBy=DD" target="_blank" rel="noopener" data-li-job="1"><span class="lbl">PD / Senior PD · Reino Unido</span><span class="sub">United Kingdom</span></a></li>
+        <li><a href="https://www.linkedin.com/jobs/search/?keywords=%28%22Senior+Product+Designer%22+OR+%22Product+Designer%22%29+NOT+intern+NOT+junior+NOT+lead+NOT+head+NOT+manager+NOT+director+NOT+principal+NOT+staff&amp;location=United+States&amp;f_WT=2&amp;f_TPR=r3600&amp;sortBy=DD" target="_blank" rel="noopener" data-li-job="1"><span class="lbl">PD / Senior PD · EUA remoto</span><span class="sub">United States</span></a></li>
+        </ul>
+      </div>
+      <div class="group">
+        <h3>UX/UI &amp; Analyst (títulos estilo consultoria/enterprise)</h3>
+        <ul>
+        <li><a href="https://www.linkedin.com/jobs/search/?keywords=%28%22UX%2FUI%22+OR+%22UI%2FUX%22+OR+%22UX%2FUI+Analyst%22+OR+%22UX%2FUI+Senior+Analyst%22%29+NOT+intern+NOT+junior+NOT+lead+NOT+head+NOT+manager+NOT+director&amp;location=Latin+America&amp;f_WT=2&amp;f_TPR=r3600&amp;sortBy=DD" target="_blank" rel="noopener" data-li-job="1"><span class="lbl">UX/UI &amp; Analyst · LATAM</span><span class="sub">UX/UI, UI/UX, UX/UI Senior Analyst</span></a></li>
+        <li><a href="https://www.linkedin.com/jobs/search/?keywords=%28%22UX%2FUI%22+OR+%22UI%2FUX%22+OR+%22UX%2FUI+Analyst%22+OR+%22UX%2FUI+Senior+Analyst%22%29+NOT+intern+NOT+junior+NOT+lead+NOT+head+NOT+manager+NOT+director&amp;location=Worldwide&amp;f_WT=2&amp;f_TPR=r3600&amp;sortBy=DD" target="_blank" rel="noopener" data-li-job="1"><span class="lbl">UX/UI &amp; Analyst · Mundo</span><span class="sub">UX/UI, UI/UX, UX/UI Senior Analyst</span></a></li>
+        </ul>
+      </div>
+      <div class="group">
+        <h3>UX &amp; Interaction Designer</h3>
+        <ul>
+        <li><a href="https://www.linkedin.com/jobs/search/?keywords=%28%22Senior+UX+Designer%22+OR+%22UX+Designer%22+OR+%22Interaction+Designer%22+OR+%22Experience+Designer%22%29+NOT+intern+NOT+junior+NOT+lead+NOT+head+NOT+manager+NOT+director&amp;location=Worldwide&amp;f_WT=2&amp;f_TPR=r3600&amp;sortBy=DD" target="_blank" rel="noopener" data-li-job="1"><span class="lbl">UX / Interaction / Experience · Mundo</span><span class="sub">Senior UX, Interaction, Experience Designer</span></a></li>
+        <li><a href="https://www.linkedin.com/jobs/search/?keywords=%28%22Senior+UX+Designer%22+OR+%22UX+Designer%22+OR+%22Interaction+Designer%22+OR+%22Experience+Designer%22%29+NOT+intern+NOT+junior+NOT+lead+NOT+head+NOT+manager+NOT+director&amp;location=Latin+America&amp;f_WT=2&amp;f_TPR=r3600&amp;sortBy=DD" target="_blank" rel="noopener" data-li-job="1"><span class="lbl">UX / Interaction / Experience · LATAM</span><span class="sub">Senior UX, Interaction, Experience Designer</span></a></li>
+        </ul>
+      </div>
+      <div class="group">
+        <h3>Digital Product &amp; Core / Growth</h3>
+        <ul>
+        <li><a href="https://www.linkedin.com/jobs/search/?keywords=%28%22Digital+Product+Designer%22+OR+%22Growth+Product+Designer%22+OR+%22Product+Designer+II%22+OR+%22Product+Designer+III%22%29+NOT+intern+NOT+junior+NOT+lead+NOT+manager&amp;location=Worldwide&amp;f_WT=2&amp;f_TPR=r3600&amp;sortBy=DD" target="_blank" rel="noopener" data-li-job="1"><span class="lbl">Digital / Growth / PD II–III · Mundo</span><span class="sub">Digital PD, Growth PD, PD II/III</span></a></li>
+        <li><a href="https://www.linkedin.com/jobs/search/?keywords=%28%22Digital+Product+Designer%22+OR+%22Growth+Product+Designer%22+OR+%22Product+Designer+II%22+OR+%22Product+Designer+III%22%29+NOT+intern+NOT+junior+NOT+lead+NOT+manager&amp;location=Latin+America&amp;f_WT=2&amp;f_TPR=r3600&amp;sortBy=DD" target="_blank" rel="noopener" data-li-job="1"><span class="lbl">Digital / Growth / PD II–III · LATAM</span><span class="sub">Digital PD, Growth PD, PD II/III</span></a></li>
+        </ul>
+      </div>
+      <div class="group">
+        <h3>Design Systems</h3>
+        <ul>
+        <li><a href="https://www.linkedin.com/jobs/search/?keywords=%28%22Design+System%22+OR+%22Design+Systems%22+OR+%22Design+Systems+Designer%22%29+AND+designer+NOT+intern+NOT+junior+NOT+lead+NOT+manager&amp;location=Worldwide&amp;f_WT=2&amp;f_JT=F%2CC&amp;f_TPR=r3600&amp;sortBy=DD" target="_blank" rel="noopener" data-li-job="1"><span class="lbl">Design Systems · Mundo</span><span class="sub">Design System(s) Designer</span></a></li>
+        <li><a href="https://www.linkedin.com/jobs/search/?keywords=%28%22Design+System%22+OR+%22Design+Systems%22+OR+%22Design+Systems+Designer%22%29+AND+designer+NOT+intern+NOT+junior+NOT+lead+NOT+manager&amp;location=Latin+America&amp;f_WT=2&amp;f_JT=F%2CC&amp;f_TPR=r3600&amp;sortBy=DD" target="_blank" rel="noopener" data-li-job="1"><span class="lbl">Design Systems · LATAM</span><span class="sub">Design System(s) Designer</span></a></li>
+        </ul>
+      </div>
+      <div class="group">
+        <h3>AI / LLM / Conversational / Data</h3>
+        <ul>
+        <li><a href="https://www.linkedin.com/jobs/search/?keywords=%28%22Product+Designer%22+OR+%22UX+Designer%22%29+AND+%28AI+OR+LLM+OR+%22Agentic%22+OR+%22Conversational%22+OR+%22Data+Visualization%22+OR+Analytics%29+NOT+intern+NOT+junior+NOT+lead+NOT+manager&amp;location=Worldwide&amp;f_WT=2&amp;f_JT=F%2CC&amp;f_TPR=r3600&amp;sortBy=DD" target="_blank" rel="noopener" data-li-job="1"><span class="lbl">AI / LLM / Agentic / Data · Mundo</span><span class="sub">AI, LLM, Conversational, Analytics</span></a></li>
+        <li><a href="https://www.linkedin.com/jobs/search/?keywords=%28%22Product+Designer%22+OR+%22UX+Designer%22%29+AND+%28AI+OR+LLM+OR+%22Agentic%22+OR+%22Conversational%22+OR+%22Data+Visualization%22+OR+Analytics%29+NOT+intern+NOT+junior+NOT+lead+NOT+manager&amp;location=Latin+America&amp;f_WT=2&amp;f_JT=F%2CC&amp;f_TPR=r3600&amp;sortBy=DD" target="_blank" rel="noopener" data-li-job="1"><span class="lbl">AI / LLM / Agentic / Data · LATAM</span><span class="sub">AI, LLM, Conversational, Analytics</span></a></li>
+        </ul>
+      </div>
+      <div class="group">
+        <h3>Domínios aderentes (Fintech · KYC · B2B SaaS · AdTech)</h3>
+        <ul>
+        <li><a href="https://www.linkedin.com/jobs/search/?keywords=%28%22Product+Designer%22+OR+%22UX+Designer%22%29+AND+%28fintech+OR+payments+OR+banking%29+NOT+intern+NOT+junior+NOT+lead+NOT+manager&amp;location=Latin+America&amp;f_WT=2&amp;f_JT=F%2CC&amp;f_TPR=r3600&amp;sortBy=DD" target="_blank" rel="noopener" data-li-job="1"><span class="lbl">Fintech · LATAM</span><span class="sub">fintech, payments, banking</span></a></li>
+        <li><a href="https://www.linkedin.com/jobs/search/?keywords=%28%22Product+Designer%22+OR+%22UX+Designer%22%29+AND+%28KYC+OR+onboarding+OR+identity+OR+compliance%29+NOT+intern+NOT+junior+NOT+lead+NOT+manager&amp;location=Worldwide&amp;f_WT=2&amp;f_JT=F%2CC&amp;f_TPR=r3600&amp;sortBy=DD" target="_blank" rel="noopener" data-li-job="1"><span class="lbl">KYC &amp; Identity · Mundo</span><span class="sub">KYC, onboarding, identity, compliance</span></a></li>
+        <li><a href="https://www.linkedin.com/jobs/search/?keywords=%28%22Product+Designer%22+OR+%22UX+Designer%22%29+AND+%28%22B2B+SaaS%22+OR+enterprise+OR+dashboard%29+NOT+intern+NOT+junior+NOT+lead+NOT+manager&amp;location=Worldwide&amp;f_WT=2&amp;f_JT=F%2CC&amp;f_TPR=r3600&amp;sortBy=DD" target="_blank" rel="noopener" data-li-job="1"><span class="lbl">B2B SaaS · Mundo</span><span class="sub">B2B SaaS, enterprise, dashboard</span></a></li>
+        <li><a href="https://www.linkedin.com/jobs/search/?keywords=%28%22Product+Designer%22+OR+%22UX+Designer%22%29+AND+%28AdTech+OR+%22ad+tech%22+OR+%22retail+media%22+OR+programmatic%29+NOT+intern+NOT+junior+NOT+lead+NOT+manager&amp;location=Worldwide&amp;f_WT=2&amp;f_JT=F%2CC&amp;f_TPR=r3600&amp;sortBy=DD" target="_blank" rel="noopener" data-li-job="1"><span class="lbl">AdTech &amp; Retail Media · Mundo</span><span class="sub">AdTech, ad tech, retail media, programmatic</span></a></li>
+        </ul>
+      </div>
+      <div class="group">
+        <h3>Português &amp; Espanhol (PT / ES)</h3>
+        <ul>
+        <li><a href="https://www.linkedin.com/jobs/search/?keywords=%28%22Designer+de+Produto%22+OR+%22UX+Designer+S%C3%AAnior%22+OR+%22Product+Designer+S%C3%AAnior%22%29+NOT+est%C3%A1gio+NOT+j%C3%BAnior+NOT+lead+NOT+coordenador+NOT+gerente&amp;location=Brazil&amp;f_WT=2&amp;f_TPR=r3600&amp;sortBy=DD" target="_blank" rel="noopener" data-li-job="1"><span class="lbl">Designer de Produto / UX Sênior · Brasil</span><span class="sub">PT-BR · remoto</span></a></li>
+        <li><a href="https://www.linkedin.com/jobs/search/?keywords=%28%22Dise%C3%B1ador+de+Producto%22+OR+%22Dise%C3%B1adora+de+Producto%22+OR+%22Dise%C3%B1ador+UX%2FUI%22%29+NOT+junior+NOT+pasante+NOT+lead+NOT+gerente&amp;location=Latin+America&amp;f_WT=2&amp;f_TPR=r3600&amp;sortBy=DD" target="_blank" rel="noopener" data-li-job="1"><span class="lbl">Diseñador de Producto / UX/UI · LATAM</span><span class="sub">ES · remoto</span></a></li>
+        <li><a href="https://www.linkedin.com/jobs/search/?keywords=%28%22Dise%C3%B1ador+de+Producto%22+OR+%22Dise%C3%B1adora+de+Producto%22+OR+%22Dise%C3%B1ador+UX%2FUI%22%29+NOT+junior+NOT+lead+NOT+manager&amp;location=Spain&amp;f_WT=2&amp;f_TPR=r3600&amp;sortBy=DD" target="_blank" rel="noopener" data-li-job="1"><span class="lbl">Diseñador de Producto / UX/UI · Espanha</span><span class="sub">ES · remoto</span></a></li>
+        </ul>
+      </div>
+  </section>
+
+  <section id="sec-linkedin-posts">
+    <h2>LinkedIn Posts · 24h</h2>
+    <p class="desc">Posts de contratação das últimas 24h ordenados por data (EN, PT e ES).</p>
+    <ul>
+        <li><a href="https://www.linkedin.com/search/results/content/?keywords=%22hiring+product+designer%22+remote&amp;datePosted=%22past-24h%22&amp;sortBy=%22date_posted%22" target="_blank" rel="noopener"><span class="lbl">Hiring Product Designer · Remoto (EN)</span><span class="sub">&quot;hiring product designer&quot; remote</span></a></li>
+        <li><a href="https://www.linkedin.com/search/results/content/?keywords=%22looking+for+a+product+designer%22+OR+%22looking+for+a+senior+product+designer%22&amp;datePosted=%22past-24h%22&amp;sortBy=%22date_posted%22" target="_blank" rel="noopener"><span class="lbl">Looking for a Product Designer (EN)</span><span class="sub">&quot;looking for a product designer&quot; OR senior</span></a></li>
+        <li><a href="https://www.linkedin.com/search/results/content/?keywords=%22hiring%22+%22product+designer%22+%28LATAM+OR+worldwide+OR+anywhere%29&amp;datePosted=%22past-24h%22&amp;sortBy=%22date_posted%22" target="_blank" rel="noopener"><span class="lbl">Hiring PD · LATAM / Worldwide (EN)</span><span class="sub">LATAM, worldwide, anywhere</span></a></li>
+        <li><a href="https://www.linkedin.com/search/results/content/?keywords=%22senior+product+designer%22+hiring+remote+%28Europe+OR+EMEA+OR+UK%29&amp;datePosted=%22past-24h%22&amp;sortBy=%22date_posted%22" target="_blank" rel="noopener"><span class="lbl">Hiring PD · Europe / UK (EN)</span><span class="sub">remote Europe, EMEA, UK</span></a></li>
+        <li><a href="https://www.linkedin.com/search/results/content/?keywords=%22product+designer%22+hiring+remote+%28AI+OR+fintech+OR+%22B2B+SaaS%22+OR+AdTech%29&amp;datePosted=%22past-24h%22&amp;sortBy=%22date_posted%22" target="_blank" rel="noopener"><span class="lbl">Hiring AI / Fintech / B2B SaaS / AdTech (EN)</span><span class="sub">domínios-chave</span></a></li>
+        <li><a href="https://www.linkedin.com/search/results/content/?keywords=%28%22contratando%22+OR+%22vaga%22%29+%28%22designer+de+produto%22+OR+%22product+designer%22%29+remoto&amp;datePosted=%22past-24h%22&amp;sortBy=%22date_posted%22" target="_blank" rel="noopener"><span class="lbl">Contratando Designer de Produto (PT)</span><span class="sub">vaga / contratando remoto</span></a></li>
+        <li><a href="https://www.linkedin.com/search/results/content/?keywords=%28%22buscamos%22+OR+%22contratando%22%29+%28%22dise%C3%B1ador+de+producto%22+OR+%22product+designer%22+OR+%22UX%2FUI%22%29+remoto&amp;datePosted=%22past-24h%22&amp;sortBy=%22date_posted%22" target="_blank" rel="noopener"><span class="lbl">Buscamos Diseñador de Producto (ES)</span><span class="sub">buscamos / contratando remoto</span></a></li>
+    </ul>
+  </section>
+
+  <section id="sec-google-ats">
+    <div class="sec-head">
+      <h2>Google ATS</h2>
+      <div class="pills" id="ats-pills" role="group" aria-label="Janela do Google ATS">
+        <button type="button" class="pill" data-tbs="qdr:d" aria-pressed="true">24h</button>
+        <button type="button" class="pill" data-tbs="qdr:w" aria-pressed="false">7 dias</button>
+      </div>
+    </div>
+    <p class="desc">Páginas de carreira (Ashby, Greenhouse, Lever, Workable, SmartRecruiters, Personio, Wellfound, InHire e Gupy). Padrão: últimas 24h.</p>
+    <ul>
+        <li><a href="https://www.google.com/search?q=site%3Ajobs.ashbyhq.com+%28%22product+designer%22+OR+%22ux+designer%22+OR+%22design+systems%22%29+remote+%28%22Latin+America%22+OR+LATAM+OR+Brazil+OR+worldwide+OR+anywhere%29+-intern+-junior+-lead+-head&amp;tbs=qdr%3Ad" target="_blank" rel="noopener" data-google-ats="1"><span class="lbl">Ashby · PD / UX Remoto</span><span class="sub">jobs.ashbyhq.com · LATAM / Anywhere</span></a></li>
+        <li><a href="https://www.google.com/search?q=%28site%3Ajob-boards.greenhouse.io+OR+site%3Aboards.greenhouse.io%29+%28%22product+designer%22+OR+%22ux+designer%22%29+remote+%28LATAM+OR+%22Latin+America%22+OR+Brazil+OR+worldwide+OR+anywhere%29+-intern+-junior+-lead+-head&amp;tbs=qdr%3Ad" target="_blank" rel="noopener" data-google-ats="1"><span class="lbl">Greenhouse · PD / UX Remoto</span><span class="sub">greenhouse.io · LATAM / Anywhere</span></a></li>
+        <li><a href="https://www.google.com/search?q=site%3Ajobs.lever.co+%28%22senior+product+designer%22+OR+%22product+designer%22+OR+%22ux%2Fui%22%29+remote+%28LATAM+OR+%22Latin+America%22+OR+Brazil+OR+worldwide+OR+anywhere%29+-intern+-junior+-lead+-head&amp;tbs=qdr%3Ad" target="_blank" rel="noopener" data-google-ats="1"><span class="lbl">Lever · Senior PD Remoto</span><span class="sub">jobs.lever.co · LATAM / Anywhere</span></a></li>
+        <li><a href="https://www.google.com/search?q=site%3Aapply.workable.com+%28%22product+designer%22+OR+%22ux%2Fui%22+OR+%22ux+designer%22%29+remote+%28LATAM+OR+Brazil+OR+Europe+OR+worldwide+OR+anywhere%29+-intern+-junior+-lead&amp;tbs=qdr%3Ad" target="_blank" rel="noopener" data-google-ats="1"><span class="lbl">Workable · PD / UX/UI Remoto</span><span class="sub">apply.workable.com</span></a></li>
+        <li><a href="https://www.google.com/search?q=site%3Ajobs.smartrecruiters.com+%28%22product+designer%22+OR+%22ux+designer%22+OR+%22ux%2Fui%22%29+remote+%28%22Latin+America%22+OR+LATAM+OR+Europe+OR+worldwide%29+-intern+-junior+-lead&amp;tbs=qdr%3Ad" target="_blank" rel="noopener" data-google-ats="1"><span class="lbl">SmartRecruiters · PD / UX Remoto</span><span class="sub">jobs.smartrecruiters.com</span></a></li>
+        <li><a href="https://www.google.com/search?q=%28site%3Ajobs.personio.com+OR+site%3Ajobs.personio.de%29+%28%22product+designer%22+OR+%22ux+designer%22%29+remote+%28Europe+OR+EMEA+OR+Spain+OR+worldwide%29+-intern+-junior+-lead&amp;tbs=qdr%3Ad" target="_blank" rel="noopener" data-google-ats="1"><span class="lbl">Personio · PD Remoto (Europa)</span><span class="sub">jobs.personio.com / personio.de</span></a></li>
+        <li><a href="https://www.google.com/search?q=site%3Awellfound.com%2Fjobs+%28%22product+designer%22+OR+%22ux%2Fui%22%29+remote+%28worldwide+OR+LATAM+OR+Europe+OR+anywhere%29+-intern+-junior+-lead&amp;tbs=qdr%3Ad" target="_blank" rel="noopener" data-google-ats="1"><span class="lbl">Wellfound · PD Remoto</span><span class="sub">wellfound.com/jobs</span></a></li>
+        <li><a href="https://www.google.com/search?q=site%3Ainhire.app+%28%22product+designer%22+OR+%22designer+de+produto%22+OR+%22ux+designer%22+OR+%22ux%2Fui%22%29+remoto+-est%C3%A1gio+-j%C3%BAnior&amp;tbs=qdr%3Ad" target="_blank" rel="noopener" data-google-ats="1"><span class="lbl">InHire · PD / Designer de Produto</span><span class="sub">inhire.app · remoto</span></a></li>
+        <li><a href="https://www.google.com/search?q=site%3Agupy.io+%28%22product+designer%22+OR+%22designer+de+produto%22+OR+%22ux+designer%22%29+%28%22s%C3%AAnior%22+OR+%22senior%22+OR+%22pleno%22%29+remoto+-est%C3%A1gio+-j%C3%BAnior&amp;tbs=qdr%3Ad" target="_blank" rel="noopener" data-google-ats="1"><span class="lbl">Gupy · PD / UX Sênior</span><span class="sub">gupy.io · remoto</span></a></li>
+        <li><a href="https://www.google.com/search?q=%28site%3Ajobs.ashbyhq.com+OR+site%3Aboards.greenhouse.io+OR+site%3Ajob-boards.greenhouse.io+OR+site%3Ajobs.lever.co%29+%28%22senior+product+designer%22+OR+%22product+designer%22+OR+%22ux%2Fui%22%29+remote+%28%22Latin+America%22+OR+LATAM+OR+Brazil+OR+Americas+OR+%22work+from+anywhere%22%29+-intern+-junior+-lead+-head&amp;tbs=qdr%3Ad" target="_blank" rel="noopener" data-google-ats="1"><span class="lbl">Combo ATS · LATAM / Anywhere</span><span class="sub">Ashby + Greenhouse + Lever</span></a></li>
+        <li><a href="https://www.google.com/search?q=%28site%3Ajobs.ashbyhq.com+OR+site%3Aboards.greenhouse.io+OR+site%3Ajob-boards.greenhouse.io+OR+site%3Ajobs.lever.co%29+%28%22senior+product+designer%22+OR+%22product+designer%22%29+remote+%28Europe+OR+EMEA+OR+UK+OR+Spain%29+-intern+-junior+-lead+-head&amp;tbs=qdr%3Ad" target="_blank" rel="noopener" data-google-ats="1"><span class="lbl">Combo ATS · Europa &amp; UK</span><span class="sub">Ashby + Greenhouse + Lever</span></a></li>
+        <li><a href="https://www.google.com/search?q=%28site%3Ajobs.ashbyhq.com+OR+site%3Aboards.greenhouse.io+OR+site%3Ajob-boards.greenhouse.io+OR+site%3Ajobs.lever.co%29+%28%22product+designer%22+OR+%22design+systems%22%29+%28AI+OR+LLM+OR+fintech+OR+AdTech+OR+%22B2B+SaaS%22%29+remote+-intern+-junior+-lead+-head&amp;tbs=qdr%3Ad" target="_blank" rel="noopener" data-google-ats="1"><span class="lbl">Combo ATS · AI / Fintech / AdTech / DS</span><span class="sub">Ashby + Greenhouse + Lever</span></a></li>
+    </ul>
+  </section>
+
+  <section id="sec-boards">
+    <h2>Upwork e outros boards</h2>
+    <p class="desc">Ordenados por recência (Upwork, Indeed 24h, Himalayas, WWR e Remotar).</p>
+    <ul>
+        <li><a href="https://www.upwork.com/nx/search/jobs/?q=product%20designer&amp;sort=recency" target="_blank" rel="noopener"><span class="lbl">Upwork · Product Designer</span><span class="sub">ordenado por mais recentes</span></a></li>
+        <li><a href="https://www.upwork.com/nx/search/jobs/?q=UX%20UI%20designer%20SaaS&amp;sort=recency" target="_blank" rel="noopener"><span class="lbl">Upwork · UX/UI SaaS &amp; Dashboards</span><span class="sub">ordenado por mais recentes</span></a></li>
+        <li><a href="https://www.upwork.com/nx/search/jobs/?q=design%20system%20Figma&amp;sort=recency" target="_blank" rel="noopener"><span class="lbl">Upwork · Design System Figma</span><span class="sub">ordenado por mais recentes</span></a></li>
+        <li><a href="https://www.upwork.com/nx/search/jobs/?q=AI%20product%20designer%20UX&amp;sort=recency" target="_blank" rel="noopener"><span class="lbl">Upwork · AI / LLM Product UX</span><span class="sub">ordenado por mais recentes</span></a></li>
+        <li><a href="https://www.indeed.com/jobs?q=senior+product+designer&amp;l=Remote&amp;fromage=1&amp;sort=date" target="_blank" rel="noopener"><span class="lbl">Indeed · Senior PD Remoto (24h)</span><span class="sub">fromage=1 · sort=date</span></a></li>
+        <li><a href="https://uk.indeed.com/jobs?q=product+designer&amp;l=Remote&amp;fromage=1&amp;sort=date" target="_blank" rel="noopener"><span class="lbl">Indeed UK · PD Remoto (24h)</span><span class="sub">fromage=1 · sort=date</span></a></li>
+        <li><a href="https://himalayas.app/jobs/product-designer?sort=recent" target="_blank" rel="noopener"><span class="lbl">Himalayas · Product Designer Remoto</span><span class="sub">ordenado por mais recentes</span></a></li>
+        <li><a href="https://weworkremotely.com/categories/remote-design-jobs" target="_blank" rel="noopener"><span class="lbl">We Work Remotely · Design</span><span class="sub">mais recentes no topo</span></a></li>
+        <li><a href="https://remotar.com.br/search/jobs?c=3" target="_blank" rel="noopener"><span class="lbl">Remotar · Design &amp; Produto</span><span class="sub">vagas remotas Brasil/LATAM</span></a></li>
+    </ul>
+  </section>
+
+  <footer>
+    Links do LinkedIn já saem com <code>f_TPR=r3600</code> e Google ATS com <code>tbs=qdr:d</code> mesmo sem JavaScript.
+  </footer>
+
+  <script>
+    (function () {
+      var liLinks = document.querySelectorAll('a[data-li-job="1"]');
+      var liPills = document.querySelectorAll('#li-pills .pill');
+      var badge = document.getElementById('li-window-badge');
+
+      function setLiWindow(tpr, label) {
+        for (var i = 0; i < liLinks.length; i++) {
+          try {
+            var u = new URL(liLinks[i].href);
+            u.searchParams.set('f_TPR', tpr);
+            u.searchParams.set('sortBy', 'DD');
+            liLinks[i].href = u.toString();
+          } catch (e) {}
+        }
+        for (var j = 0; j < liPills.length; j++) {
+          liPills[j].setAttribute('aria-pressed', liPills[j].getAttribute('data-tpr') === tpr ? 'true' : 'false');
+        }
+        if (badge) badge.textContent = 'Ativa: ' + label;
+      }
+
+      for (var i = 0; i < liPills.length; i++) {
+        liPills[i].addEventListener('click', function () {
+          setLiWindow(this.getAttribute('data-tpr'), this.getAttribute('data-label'));
+        });
+      }
+
+      var atsLinks = document.querySelectorAll('a[data-google-ats="1"]');
+      var atsPills = document.querySelectorAll('#ats-pills .pill');
+
+      function setAtsWindow(tbs) {
+        for (var i = 0; i < atsLinks.length; i++) {
+          try {
+            var u = new URL(atsLinks[i].href);
+            u.searchParams.set('tbs', tbs);
+            atsLinks[i].href = u.toString();
+          } catch (e) {}
+        }
+        for (var j = 0; j < atsPills.length; j++) {
+          atsPills[j].setAttribute('aria-pressed', atsPills[j].getAttribute('data-tbs') === tbs ? 'true' : 'false');
+        }
+      }
+
+      for (var k = 0; k < atsPills.length; k++) {
+        atsPills[k].addEventListener('click', function () {
+          setAtsWindow(this.getAttribute('data-tbs'));
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
